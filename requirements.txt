@@ -1,0 +1,30 @@
+# CampusLens AI - Python Dependencies
+# Tested for Windows CPU-only environments (Python 3.11 / 3.12 / 3.13)
+
+# PDF extraction
+PyMuPDF>=1.24.0
+
+# Local embeddings & vector search
+sentence-transformers>=3.0.0
+faiss-cpu>=1.8.0
+
+# Data & numeric processing
+numpy>=1.26.0
+pandas>=2.2.0
+
+# Web dashboard & visualization
+streamlit>=1.36.0
+plotly>=5.22.0
+
+# HTTP client for local Ollama API
+requests>=2.31.0
+
+# System memory profiling
+psutil>=5.9.0
+
+# Excel & PDF report generation
+openpyxl>=3.1.2
+fpdf>=1.7.2
+
+# Testing
+pytest>=8.0.0
