@@ -89,15 +89,18 @@ Universities publish hundreds of pages of curricula, examination rules, and acad
 
 ```mermaid
 flowchart LR
-    A["214-Page Academic PDF"] --> B["PyMuPDF Text Extraction"]
-    B --> C["Page-Aware Overlapping Chunker"]
-    C --> D["Local Embeddings (all-MiniLM-L6-v2)"]
-    D --> E["Local Vector Index (FAISS / NumPy)"]
-    Q["User Question"] --> D
-    E --> F["Top-3 Cosine Similarity Retrieval"]
-    F --> G["Ollama Local LLM (qwen2.5:1.5b)"]
-    G --> H["Grounded Answer + Verified Citation"]
+    A["1. University PDF\n(214 pages)"] --> B["2. Read & Split\ninto short passages"]
+    B --> C["3. Save in a Smart\nLocal Search Index"]
+    Q["Your Question"] --> D["4. Find the 3 Most\nRelevant Passages"]
+    C --> D
+    D --> E["5. On-Device AI\nReads Only Those Passages"]
+    E --> F["6. Clear Answer +\nExact Page Number"]
 ```
+
+**In plain English:**
+- **No cloud, no data leaks:** Your PDF and your questions never leave your laptop.
+- **Looks up before it answers:** Instead of guessing from memory, the AI first finds the 3 most relevant snippets from the official PDF.
+- **Shows its proof:** Every answer includes the exact page number and the original passage—and if the answer isn't in the PDF, it honestly says *"Information not found in the document."*
 
 **Tech Stack:** Python, Ollama (`qwen2.5:1.5b`), Sentence Transformers (`all-MiniLM-L6-v2`), FAISS CPU (NumPy fallback), PyMuPDF, Streamlit, Plotly, Pandas, `psutil`, `openpyxl`, ReportLab.
 
