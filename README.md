@@ -80,10 +80,10 @@ Universities publish hundreds of pages of curricula, examination rules, and acad
 
 | Part | Requirement | Location in Repo |
 |---|---|---|
-| **Part A – Build** | Local <4B LLM, offline RAG over 40+ page PDF, page/passage evidence | `app.py`, `config.py`, `src/` |
-| **Part B – Measure** | 25 verified questions (10 easy, 10 hard, 5 unanswerable), before/after test, 3 worst failures | `scripts/run_evaluation.py`, `data/evaluation/`, `submission/Evaluation.xlsx` |
-| **Part C – Data** | Scored ranking of 25 private Indian universities from public data | `data/universities/universities.csv`, `submission/University_Scoring_Final.xlsx` |
-| **Part D – Pitch** | 3-minute demo & pitch outline + 1-page reflection note | `reports/demo_pitch_outline.md`, `submission/Project_Reflection.pdf` |
+| **Part A – Build** | Local <4B LLM, offline RAG over 40+ page PDF, page/passage evidence | `app.py` (6-tab UI with Home page), `config.py`, `src/` |
+| **Part B – Measure** | 25 verified questions (10 easy, 10 hard, 5 unanswerable), before/after test, 3 worst failures | `scripts/run_evaluation.py`, `data/evaluation/` |
+| **Part C – Data** | Scored ranking of 25 private Indian universities from public data | `data/universities/universities.csv`, `reports/top_5_analysis.md` |
+| **Part D – Pitch** | 3-minute demo & pitch outline + 1-page reflection note | `reports/demo_pitch_outline.md` *(PDF/Excel deliverables in Google Drive)* |
 
 ## System Architecture
 
@@ -106,18 +106,18 @@ flowchart LR
 
 ## Model Evaluation & Before-vs-After Results
 
-Evaluated on **25 verified questions** against the 214-page PDF (`10` easy, `10` hard, `5` unanswerable with 0 hits in the PDF). Model warm-up (`10.49s`) was recorded separately. Only **one variable** changed between runs: `chunk_size` from `500` to `1000` characters.
+Evaluated on **25 verified questions** against the 214-page PDF (`10` easy, `10` hard, `5` unanswerable with 0 hits in the PDF) using **hybrid dense + keyword reranking (`0.75 * vector + 0.25 * keyword`)** and **`top_k=5`**. Model warm-up (`3.22s`) was recorded separately. Only **one variable** changed between runs: `chunk_size` from `500` to `1000` characters.
 
 | Metric | Baseline (`chunk_size=500`) | Improved (`chunk_size=1000`) |
 |---|---:|---:|
-| Accuracy (%) | 28.0% | 28.0% |
-| Hallucination Rate (%) | 4.0% | **0.0%** |
-| Average Response Time (s) | **2.851s** | 2.940s |
-| Peak RAM Usage (MB) | **714.89 MB** | 743.09 MB |
+| Accuracy (%) | 40.0% | **44.0%** |
+| Hallucination Rate (%) | **0.0%** | **0.0%** |
+| Citation Accuracy (%) | **40.0%** | **40.0%** |
+| Average Response Time (s) | **2.862s** | 3.298s |
+| Peak RAM Usage (MB) | 735.33 MB | **732.23 MB** |
 | Correct Refusal Rate (%) | **100.0%** | **100.0%** |
-| Citation Accuracy (%) | 20.0% | 20.0% |
 
-Increasing `chunk_size` from `500` to `1000` **eliminated hallucinations (`4.0% → 0.0%`)** while keeping unanswerable refusal perfect at **`100.0%`**, at a small cost of `+0.09s` latency and `+28.20 MB` RAM.
+Adding hybrid search and `top_k=5` raised accuracy from the earlier **`28.0%` baseline to `44.0%`** and doubled citation accuracy from **`20.0%` to `40.0%`**, while keeping hallucinations at **`0.0%`** and unanswerable refusal at **`100.0%`**.
 
 ## Three Worst Failures & Proposed Fixes
 
@@ -144,19 +144,19 @@ Full dataset, methodology, Top 5 rationale, and native Excel chart: `submission/
 
 ```text
 CampusLens-AI/
-├── app.py                     # 5-view Streamlit dashboard
+├── app.py                     # 6-tab Streamlit dashboard (incl. Home page)
 ├── config.py                  # Centralized model, PDF & prompt settings
 ├── requirements.txt           # Python dependencies
 ├── LICENSE                    # MIT License
 ├── README.md                  # This file
+├── .streamlit/config.toml     # Light Navy & Teal UI theme
 ├── data/
 │   ├── evaluation/            # 25 verified questions & measured CSVs
 │   └── universities/          # 25 private Indian universities CSV
-├── src/                       # RAG pipeline, metrics, evaluator, scoring
+├── src/                       # RAG pipeline, hybrid search, metrics, scoring
 ├── scripts/                   # setup.py, build_index.py, run_evaluation.py
 ├── tests/                     # Unit tests
-├── reports/                   # Research & pitch outlines
-└── submission/                # Final Excel workbooks & 1-page PDF
+└── reports/                   # Research & pitch outlines
 ```
 
 ## Limitations & Future Improvements
