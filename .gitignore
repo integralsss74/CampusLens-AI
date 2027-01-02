@@ -23,8 +23,8 @@ scripts/build_final_excel.py
 *.tmp
 *.log
 
-# Personal submission notes (not needed on public GitHub)
-submission/submission_checklist.md
+# Submission deliverables (kept locally / Drive)
+submission/
 
 # Streamlit, IDE & OS files
 .streamlit/secrets.toml
