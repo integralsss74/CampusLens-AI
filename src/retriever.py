@@ -112,12 +112,32 @@ class LocalVectorIndex:
         return results
 
 
+def _keyword_boost(query: str, text: str) -> float:
+    """Lightweight BM25-style lexical overlap boost (pure Python, zero deps)."""
+    import re
+    stop = {"the", "and", "for", "with", "that", "this", "from", "are", "was", "what", "how", "why", "does", "which"}
+    q_terms = {w for w in re.findall(r"[a-zA-Z0-9]+", query.lower()) if len(w) > 2 and w not in stop}
+    if not q_terms:
+        return 0.0
+    t_lower = text.lower()
+    hits = sum(1 for w in q_terms if w in t_lower)
+    return hits / len(q_terms)
+
+
 def retrieve_passages(
     query: str,
     index: LocalVectorIndex,
     embedder: LocalEmbedder,
     top_k: int = 3,
 ) -> List[RetrievalResult]:
-    """Embed a user question and retrieve the top-k relevant document chunks."""
+    """Hybrid dense + keyword retrieval returning top-k relevant document chunks."""
     query_vec = embedder.embed_query(query)
-    return index.search(query_vec, top_k=top_k)
+    # Fetch a wider candidate pool, then re-rank with a light keyword boost
+    candidates = index.search(query_vec, top_k=max(top_k * 3, 12))
+    reranked: List[RetrievalResult] = []
+    for item in candidates:
+        kw = _keyword_boost(query, item.chunk.text)
+        blended = (0.75 * item.score) + (0.25 * kw)
+        reranked.append(RetrievalResult(chunk=item.chunk, score=float(blended)))
+    reranked.sort(key=lambda r: r.score, reverse=True)
+    return reranked[:top_k]

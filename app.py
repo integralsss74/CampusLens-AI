@@ -42,15 +42,100 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Subtle academic SaaS styling
+# Modern light academic SaaS styling (Navy #0F2A4A + Teal #0D9488)
 st.markdown(
     """
-    <style>
-        .block-container { padding-top: 1.5rem; padding-bottom: 2rem; }
-        .tagline { color: #4B5563; font-size: 0.95rem; margin-top: -0.6rem; margin-bottom: 1rem; }
-        .metric-note { font-size: 0.8rem; color: #6B7280; }
-    </style>
-    """,
+<style>
+[data-testid="stAppViewContainer"] {
+    background: linear-gradient(135deg, #F0F9FF 0%, #F8FAFC 50%, #F0FDFA 100%);
+}
+.block-container {
+    padding-top: 3.2rem !important;
+    padding-bottom: 2.5rem !important;
+    padding-left: 2rem !important;
+    padding-right: 2rem !important;
+    max-width: 100% !important;
+}
+.hero-banner {
+    background: linear-gradient(135deg, #0F2A4A 0%, #0D9488 100%);
+    padding: 1.25rem 1.5rem;
+    border-radius: 14px;
+    color: #FFFFFF;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 4px 14px rgba(15, 42, 74, 0.16);
+}
+.hero-banner h1 { color: #FFFFFF !important; font-size: 1.65rem; margin: 0; font-weight: 700; line-height: 1.25; }
+.hero-banner p { color: #E2E8F0 !important; font-size: 0.92rem; margin: 0.3rem 0 0 0; }
+div[data-testid="stMetric"] {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-left: 4px solid #0D9488;
+    border-radius: 10px;
+    padding: 0.7rem 0.85rem;
+    box-shadow: 0 2px 8px rgba(15, 42, 74, 0.06);
+    min-width: 0;
+}
+div[data-testid="stMetricLabel"] {
+    font-size: 0.82rem !important;
+    white-space: normal !important;
+    line-height: 1.2 !important;
+}
+div[data-testid="stMetricValue"] {
+    font-size: 1.35rem !important;
+    white-space: nowrap !important;
+}
+section[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #0F2A4A 0%, #115E59 100%);
+}
+section[data-testid="stSidebar"] h1,
+section[data-testid="stSidebar"] h2,
+section[data-testid="stSidebar"] h3,
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] span {
+    color: #F8FAFC !important;
+}
+div.stButton > button {
+    background: #FFFFFF;
+    color: #0F2A4A;
+    border: 1.5px solid #0D9488;
+    border-radius: 8px;
+    font-weight: 600;
+}
+div.stButton > button:hover {
+    background: #0D9488;
+    color: #FFFFFF;
+    border-color: #0D9488;
+}
+.tagline { color: #475569; font-size: 0.95rem; margin-top: -0.4rem; margin-bottom: 1rem; }
+.metric-note { font-size: 0.8rem; color: #64748B; }
+.info-card {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-top: 3px solid #0D9488;
+    border-radius: 12px;
+    padding: 1rem 1.15rem;
+    box-shadow: 0 2px 8px rgba(15, 42, 74, 0.05);
+    margin-bottom: 0.8rem;
+}
+.info-card h3 { color: #0F2A4A; font-size: 1.02rem; margin: 0 0 0.35rem 0; font-weight: 700; }
+.info-card p { color: #475569; font-size: 0.88rem; margin: 0; line-height: 1.45; }
+.step-badge {
+    display: inline-block;
+    background: #CCFBF1;
+    color: #0F766E;
+    font-weight: 700;
+    font-size: 0.75rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    margin-bottom: 0.4rem;
+}
+</style>
+<div class="hero-banner">
+<h1>CampusLens AI</h1>
+<p>Your Campus Knowledge. Your Device. Your Privacy. &nbsp;|&nbsp; Fully Local RAG Assistant</p>
+</div>
+""",
     unsafe_allow_html=True,
 )
 
@@ -79,22 +164,98 @@ def load_cached_pages():
 def render_sidebar() -> tuple[str, int, int, int]:
     st.sidebar.title("CampusLens AI")
     st.sidebar.caption("Your Campus Knowledge. Your Device. Your Privacy.")
-    page = st.sidebar.radio(
-        "Navigation",
-        [
-            "Chat Assistant",
-            "Document Explorer",
-            "Evaluation Dashboard",
-            "University Intelligence",
-            "System Information",
-        ],
-    )
+    nav_options = [
+        "Home",
+        "Chat Assistant",
+        "Document Explorer",
+        "Evaluation Dashboard",
+        "University Intelligence",
+        "System Information",
+    ]
+    if "nav_page" not in st.session_state:
+        st.session_state["nav_page"] = "Home"
+    current_idx = nav_options.index(st.session_state["nav_page"]) if st.session_state["nav_page"] in nav_options else 0
+    page = st.sidebar.radio("Navigation", nav_options, index=current_idx)
+    st.session_state["nav_page"] = page
     st.sidebar.divider()
     st.sidebar.subheader("Retrieval Settings")
     chunk_size = st.sidebar.selectbox("Chunk size (chars)", [500, 1000], index=0)
     chunk_overlap = st.sidebar.number_input("Chunk overlap (chars)", min_value=0, max_value=300, value=DEFAULT_CHUNK_OVERLAP, step=25)
     top_k = st.sidebar.slider("Top-k passages", min_value=1, max_value=8, value=DEFAULT_TOP_K)
     return page, int(chunk_size), int(chunk_overlap), int(top_k)
+
+
+def render_home() -> None:
+    st.markdown("## Welcome to CampusLens AI")
+    st.markdown(
+        '<p class="tagline">An offline, privacy-first Retrieval-Augmented Generation (RAG) assistant '
+        'for the 214-page AICTE UG CSE Model Curriculum — zero cloud APIs, full source transparency.</p>',
+        unsafe_allow_html=True,
+    )
+
+    cta1, cta2, _ = st.columns([1.4, 1.5, 3.1])
+    if cta1.button("Launch Chat Assistant", use_container_width=True):
+        st.session_state["nav_page"] = "Chat Assistant"
+        st.rerun()
+    if cta2.button("View Evaluation Results", use_container_width=True):
+        st.session_state["nav_page"] = "Evaluation Dashboard"
+        st.rerun()
+
+    st.markdown("### How It Works")
+    s1, s2, s3 = st.columns(3)
+    with s1:
+        st.markdown(
+            '<div class="info-card"><span class="step-badge">STEP 1</span>'
+            '<h3>Index Locally</h3>'
+            '<p>PyMuPDF extracts all 214 pages, splits them into page-aware chunks, and stores '
+            'all-MiniLM-L6-v2 embeddings in a local FAISS index.</p></div>',
+            unsafe_allow_html=True,
+        )
+    with s2:
+        st.markdown(
+            '<div class="info-card"><span class="step-badge">STEP 2</span>'
+            '<h3>Retrieve Proof</h3>'
+            '<p>Hybrid dense + keyword reranking fetches the top-k most relevant passages '
+            'matching your question directly from the official PDF.</p></div>',
+            unsafe_allow_html=True,
+        )
+    with s3:
+        st.markdown(
+            '<div class="info-card"><span class="step-badge">STEP 3</span>'
+            '<h3>Answer Safely</h3>'
+            '<p>Qwen2.5 1.5B (Ollama) answers strictly from those passages with page references '
+            'or replies "Information not found in the document."</p></div>',
+            unsafe_allow_html=True,
+        )
+
+    st.markdown("### Explore Modules")
+    f1, f2 = st.columns(2)
+    with f1:
+        st.markdown(
+            '<div class="info-card"><h3>Chat Assistant</h3>'
+            '<p>Ask natural questions, inspect supporting passages, view similarity scores, '
+            'and track response times completely offline.</p></div>',
+            unsafe_allow_html=True,
+        )
+        st.markdown(
+            '<div class="info-card"><h3>Evaluation Dashboard</h3>'
+            '<p>Controlled baseline vs improved experiment across 25 verified questions '
+            '(10 easy, 10 hard, 5 unanswerable) with Plotly charts.</p></div>',
+            unsafe_allow_html=True,
+        )
+    with f2:
+        st.markdown(
+            '<div class="info-card"><h3>Document Explorer</h3>'
+            '<p>Browse all 214 extracted pages, search across the entire curriculum, '
+            'and verify original PDF passages instantly.</p></div>',
+            unsafe_allow_html=True,
+        )
+        st.markdown(
+            '<div class="info-card"><h3>University Intelligence</h3>'
+            '<p>Weighted 100-point suitability scoring for 25 recognized private Indian '
+            'universities with state and minimum-score filters.</p></div>',
+            unsafe_allow_html=True,
+        )
 
 
 def render_chat(top_k: int) -> None:
@@ -363,7 +524,9 @@ def render_system_info() -> None:
 
 def main() -> None:
     page, _, _, top_k = render_sidebar()
-    if page == "Chat Assistant":
+    if page == "Home":
+        render_home()
+    elif page == "Chat Assistant":
         render_chat(top_k=top_k)
     elif page == "Document Explorer":
         render_document_explorer()
